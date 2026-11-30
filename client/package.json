@@ -12,7 +12,8 @@
     "preview": "vite preview"
   },
   "optionalDependencies": {
-    "@rolldown/binding-linux-x64-gnu": "1.2.13"
+    "@rolldown/binding-linux-x64-gnu": "1.2.13",
+    "lightningcss-linux-x64-gnu": "1.33.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
