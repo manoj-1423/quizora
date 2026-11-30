@@ -20,12 +20,20 @@ const cookieOptions = {
   maxAge: 7 * 24 * 60 * 60 * 1000,
   path: '/',
 }
+const clientOrigins = new Set([
+  process.env.CLIENT_URL,
+  'https://quizora-client.vercel.app',
+  ...(isProduction ? [] : ['http://localhost:5173']),
+].filter((origin): origin is string => Boolean(origin) && (!isProduction || origin !== 'http://localhost:5173')))
 const asyncRoute = (handler: (req: express.Request, res: express.Response) => Promise<unknown>): RequestHandler =>
   (req, res, next) => { void handler(req, res).catch(next) }
 const fail = (status: number, message: string) => Object.assign(new Error(message), { status })
 
 app.use(helmet())
-app.use(cors({ origin: process.env.CLIENT_URL ?? 'http://localhost:5173', credentials: true }))
+app.use(cors({
+  origin: (origin, callback) => callback(null, !origin || clientOrigins.has(origin)),
+  credentials: true,
+}))
 app.use(express.json({ limit: '1mb' }))
 app.use(cookieParser())
 

@@ -50,6 +50,21 @@ test('protected routes reject requests without a session', async () => {
   assert.deepEqual(await response.json(), { error: 'Please sign in to continue.' })
 })
 
+test('the production client origin is allowed to make credentialed auth requests', async () => {
+  const response = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://quizora-client.vercel.app',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type',
+    },
+  })
+
+  assert.equal(response.status, 204)
+  assert.equal(response.headers.get('access-control-allow-origin'), 'https://quizora-client.vercel.app')
+  assert.equal(response.headers.get('access-control-allow-credentials'), 'true')
+})
+
 test('protected routes reject malformed session tokens as unauthorized', async () => {
   const response = await fetch(`${baseUrl}/api/auth/me`, {
     headers: { Cookie: 'quizora_session=not-a-valid-token' },
