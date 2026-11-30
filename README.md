@@ -49,3 +49,9 @@ Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `server/.env`, then run `npm
 - `GET http://localhost:4000/api/health` reports API and database startup health.
 
 Quiz questions and answers are stored in MongoDB. Correct choices are excluded from the active quiz response; scoring and result review are produced by the server after submission. Authentication uses an HttpOnly cookie and bcrypt password hashes.
+
+## Deploying the client and API separately
+
+When deploying the client to Vercel and the API to Render, set `VITE_API_URL` in the Vercel project to the Render API origin (for example, `https://your-api.onrender.com`, without `/api`) and redeploy the client. Set `CLIENT_URL` in Render to the exact Vercel site origin. The production session cookie is configured for secure cross-origin requests.
+
+On Render, set `NODE_ENV=production`, `NODE_VERSION=22`, `MONGODB_URI`, and a strong `JWT_SECRET`. Keep secrets in the hosting provider's environment settings, not in Git.

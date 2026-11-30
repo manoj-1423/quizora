@@ -108,18 +108,31 @@ const iconMap: Record<string, typeof Code2> = {
   database: Database,
   layers: Layers3,
 };
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
+const apiBaseUrl = configuredApiUrl || (import.meta.env.PROD ? null : "");
 const request = async <T,>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> => {
-  const response = await fetch(`/api${path}`, {
+  if (apiBaseUrl === null)
+    throw new Error("VITE_API_URL is not configured for this deployment.");
+  const response = await fetch(`${apiBaseUrl}/api${path}`, {
     ...options,
     credentials: "include",
     headers: { "Content-Type": "application/json", ...options.headers },
   });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok)
-    throw new Error(body.error ?? "Something went wrong. Please try again.");
+  const body: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message =
+      body &&
+      typeof body === "object" &&
+      "error" in body &&
+      typeof body.error === "string"
+        ? body.error
+        : `API request failed with status ${response.status}.`;
+    throw new Error(message);
+  }
+  if (body === null) throw new Error("The API returned an invalid response.");
   return body as T;
 };
 
